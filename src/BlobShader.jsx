@@ -112,7 +112,11 @@ export default function BlobShader({ map }) {
 
   return (
     <>
-      <Perf position="top-left" minimal={false} className="stats" />
+      {/* <Perf
+        position="top-left"
+        minimal={false}
+        className="stats"
+      /> */}
       <Leva hidden />
       <mesh ref={meshRef} scale={[nearPlaneWidth, nearPlaneHeight, 1]}>
         <planeGeometry args={[1, 1]} />

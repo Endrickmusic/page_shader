@@ -33,6 +33,12 @@ const int LOOP = 16;
 float hash(in float v) { return fract(sin(v)*43237.5324); }
 vec3 hash3(in float v) { return vec3(hash(v), hash(v*99.), hash(v*9999.)); }
 
+vec3 sat(vec3 rgb, float intensity) {
+  vec3 L = vec3(0.2125, 0.7154, 0.0721);
+  vec3 grayscale = vec3(dot(rgb, L));
+  return mix(grayscale, rgb, intensity);
+}
+
 float sphere(in vec3 p, in float r) { 
     float d = length(p)-r; 
     // sin displacement
@@ -132,42 +138,35 @@ void main()
     float iorRatioGreen = iorRatio;
     float iorRatioBlue = iorRatio - uDispersion;
 
-for ( int i = 0; i < LOOP; i ++ ) {
-  float slide = float(i) / float(LOOP) * 0.1;
+    for ( int i = 0; i < LOOP; i ++ ) {
 
-    vec3 refractVecR = refract(rd, nor, iorRatioRed);
-    vec3 refractVecG = refract(rd, nor, iorRatioGreen);
-    vec3 refractVecB = refract(rd, nor, iorRatioBlue);
+      float slide = float(i) / float(LOOP) * 0.1;
 
-    // color.r += texture2D(uTexture, uv + refractVecR.xy * (uRefractPower + slide * 1.0) * uChromaticAberration).r;
-    // color.g += texture2D(uTexture, uv + refractVecG.xy * (uRefractPower + slide * 2.0) * uChromaticAberration).g;
-    // color.b += texture2D(uTexture, uv + refractVecB.xy * (uRefractPower + slide * 3.0) * uChromaticAberration).b;
+      vec3 refractVecR = refract(rd, nor, iorRatioRed);
+      vec3 refractVecG = refract(rd, nor, iorRatioGreen);
+      vec3 refractVecB = refract(rd, nor, iorRatioBlue);
 
-    color.r += texture2D(uTexture, uv + refractVecR.xy * (uRefractPower + slide * 1.0)).r;
-    color.g += texture2D(uTexture, uv + refractVecG.xy * (uRefractPower + slide * 2.0)).g;
-    color.b += texture2D(uTexture, uv + refractVecB.xy * (uRefractPower + slide * 3.0)).b;
+      color.r += texture2D(uTexture, uv + refractVecR.xy * (uRefractPower + slide * 1.0) * uChromaticAberration).r;
+      color.g += texture2D(uTexture, uv + refractVecG.xy * (uRefractPower + slide * 2.0) * uChromaticAberration).g;
+      color.b += texture2D(uTexture, uv + refractVecB.xy * (uRefractPower + slide * 3.0) * uChromaticAberration).b;
 
-}
+    }
+    // Divide by the number of layers to normalize colors (rgb values can be worth up to the value of LOOP)
 
-// Divide by the number of layers to normalize colors (rgb values can be worth up to the value of LOOP)
 color /= float( LOOP );
 
-//...
+    // saturation
+    color = sat(color, 0.5);
 
+    // fresnel
+    float fresnel = pow(1. + dot(rd, nor), uReflection);
 
-        // vec2 texCoord = ref.xy * 0.5 + 0.5;
-        // color = texture2D(texture01, texCoord).rgb;
-        // color = texture2D(uTexture, uv + refractVec.xy).rgb;
-
-        // fresnel
-        float fresnel = pow(1. + dot(rd, nor), uReflection);
-
-        color = mix(color, refOutside, fresnel); 
-        
-        // color = vec3(fresnel);
+    color = mix(color, refOutside, fresnel); 
     
-        color = pow(color, vec3(.465));
-        gl_FragColor = vec4(color, 1.);
+    // color = vec3(fresnel);
+    
+    color = pow(color, vec3(.465));
+    gl_FragColor = vec4(color, 1.);
     }
     // gl_FragColor = vec4(.5);
 }
