@@ -155,15 +155,14 @@ void main()
 
 color /= float( LOOP );
 
-    // saturation
-    color = sat(color, 0.5);
-
     // fresnel
     float fresnel = pow(1. + dot(rd, nor), uReflection);
 
     color = mix(color, refOutside, fresnel); 
     
     // color = vec3(fresnel);
+    // saturation
+    color = sat(color, 1.2);
     
     color = pow(color, vec3(.465));
     gl_FragColor = vec4(color, 1.);
